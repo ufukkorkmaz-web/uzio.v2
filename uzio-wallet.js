@@ -114,6 +114,7 @@
     var capped = earned === 0 && num(o.coins, 1e6) > 0;
     var xp = capped ? 0 : Math.min(num(o.xp, 1e4) || 0, 1e4), lvBefore = levelOf(state.xp);
     state.coins += earned; state.xp += xp; g.coins += earned; g.tasks = (g.tasks || 0) + (earned > 0 ? 1 : 0); g.last = Date.now();
+    if (o.task && earned > 0) { g.done = g.done && typeof g.done === 'object' ? g.done : {}; g.done[String(o.task).slice(0, 60)] = g.last; }   /* which tasks, not just how many */
     state.games[id] = g;
     save();
     return { id: id, coins: earned, xp: xp, balance: state.coins, capped: capped, level: levelOf(state.xp), levelUp: levelOf(state.xp) > lvBefore };
