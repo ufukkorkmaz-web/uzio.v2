@@ -662,6 +662,49 @@
   var SR = win.SpeechRecognition || win.webkitSpeechRecognition;
   var SR_LANG = { en: 'en-US', tr: 'tr-TR', fr: 'fr-FR', de: 'de-DE' };
   var micBtn = null, rec = null, recAborted = false;
+
+  /* ---------- voice conversation loop (listen > answer > speak > pause > listen) ---------- */
+  var SILENCE_MS = 4000;   /* how long the student must be quiet before the words are sent (3000 to 5000 is the sweet spot) */
+  var PAUSE_MS = 2500;     /* breathing space after Uzio finishes speaking, then the mic opens again */
+  var conv = { on: false, speaking: false, idle: 0, restartT: 0, hist: [] };
+  function plain(t) {
+    return String(t || '').replace(/\*\*/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  }
+  function remember(role, text) {
+    var c = plain(text); if (!c) return;
+    conv.hist.push({ role: role, content: c.slice(0, 400) });
+    if (conv.hist.length > 8) conv.hist.splice(0, conv.hist.length - 8);
+  }
+  function scheduleListen() {
+    clearTimeout(conv.restartT);
+    if (!conv.on) return;
+    conv.restartT = setTimeout(function wait() {
+      if (!conv.on) return;
+      if (state.busy || conv.speaking) { conv.restartT = setTimeout(wait, 300); return; }
+      startMic();
+    }, PAUSE_MS);
+  }
+  function speakOut(text, lang) {
+    if (!conv.on || !win.UzioVoice || !win.UzioVoice.ttsReady()) return false;
+    var p = plain(text); if (!p) return false;
+    conv.speaking = true; roomMood('speaking', true);
+    var started = win.UzioVoice.speak(p, lang, function () { conv.speaking = false; roomMood('speaking', false); scheduleListen(); });
+    if (!started) { conv.speaking = false; roomMood('speaking', false); }
+    return started;
+  }
+  function endConversation() {
+    conv.on = false; conv.idle = 0; conv.speaking = false;
+    clearTimeout(conv.restartT);
+    if (win.UzioVoice) win.UzioVoice.cancel();
+    roomMood('speaking', false);
+    stopMic(true); micUI(false);
+  }
+  function toggleVoice() {
+    if (conv.on || rec) { endConversation(); return; }
+    if (win.UzioVoice) { win.UzioVoice.unlock(); conv.on = true; }   /* without uzio-voice.js it stays the old one-shot mic */
+    conv.idle = 0;
+    startMic();
+  }
   function speakEl() { return doc.querySelector('.room-speak'); }
   function roomEl() { return doc.querySelector('.room'); }
   function micDis(v) { if (micBtn) micBtn.disabled = v; var sp = speakEl(); if (sp && SR) sp.disabled = v; }
@@ -717,7 +760,7 @@
     titleEl = panel.querySelector('#uaiTitle'); subEl = panel.querySelector('#uaiSub');
     micBtn = panel.querySelector('.uai-mic'); histBtn = panel.querySelector('.uai-hist');
     histBtn.addEventListener('click', function () { histOpen(!panel.classList.contains('hist-open')); });
-    if (micBtn) micBtn.addEventListener('click', function () { if (rec) stopMic(); else startMic(); });
+    if (micBtn) micBtn.addEventListener('click', function () { toggleVoice(); });
     closeBtn = panel.querySelector('[data-uai="close"]'); resetBtn = panel.querySelector('[data-uai="reset"]');
 
     form.addEventListener('submit', function (e) { e.preventDefault(); var v = input.value.trim(); if (v) { input.value = ''; sendBtn.disabled = true; ask(v); } });
@@ -785,6 +828,7 @@
   function say(res, lang, instant) {
     var node = addBot(), words = res.text.split(/(\s+)/), i = 0;
     state.busy = true; sendBtn.disabled = true; micDis(true);
+    if (!instant) speakOut(res.text, lang);
     function finish() {
       node.innerHTML = fmt(res.text);
       var extra = '';
@@ -794,6 +838,7 @@
       chipsEl.innerHTML = chipHtml(res.rel, lang);
       chipsEl.scrollLeft = 0;
       state.busy = false; cur(false); roomMood('thinking', false); sendBtn.disabled = !input.value.trim(); micDis(false); scrollDown();
+      if (conv.on && !conv.speaking) scheduleListen();
       if (res.nav) setTimeout(function () { go(res.nav); }, reduce ? 0 : 450);
     }
     if (instant || reduce) { finish(); return; }
@@ -818,6 +863,16 @@
     state.last = res.id || state.last;
     state.busy = true; sendBtn.disabled = true; micDis(true); cur(true); roomMood('thinking', true);
     var t = typing();
+    remember('user', text);
+    var viaLLM = !id && !mine && !res.id && !res.nav && parse(text).tok.length && win.UzioVoice && win.UzioVoice.llmReady();
+    if (viaLLM) {   /* Uzio's own knowledge had no answer: ask the LLM (text only), fall back to the normal "I don't know" reply if it fails */
+      win.UzioVoice.ask(text, lang, conv.hist.slice(0, -1))
+        .then(function (txt) { return { text: txt, go: [], rel: [], id: null }; })
+        .catch(function (e) { try { console.warn('Uzio LLM failed:', e); } catch (x) {} return res; })
+        .then(function (r2) { if (t.parentNode) t.parentNode.removeChild(t); remember('assistant', r2.text); say(r2, lang); });
+      return;
+    }
+    remember('assistant', res.text);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); say(res, lang); }, reduce ? 0 : 380 + Math.min(500, res.text.length * 1.2));
   }
 
@@ -856,17 +911,19 @@
   }
   function startMic() {
     if (!SR || state.busy || rec) return;
-    var lang = curLang(), ui = UI[lang], finalText = '', errored = false, ended = false, audioOk = false;
+    var lang = curLang(), ui = UI[lang], finalText = '', errored = false, ended = false, audioOk = false, silenceT = 0;
     var r = new SR();
-    r.lang = SR_LANG[lang]; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.lang = SR_LANG[lang]; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
     recAborted = false; input.value = ''; sendBtn.disabled = true;
     function end(forced) {
-      if (ended) return; ended = true; clearMicTimers();
+      if (ended) return; ended = true; clearMicTimers(); clearTimeout(silenceT);
       var t = (finalText || input.value).trim();
       if (rec === r) rec = null;
       micUI(false); input.value = ''; if (!errored) roomStatus('');
-      if (recAborted || errored) return;
-      if (t) ask(voiceFix(t)); else note(ui.micNone);
+      if (recAborted || errored) { if (errored && conv.on) endConversation(); return; }
+      if (t) { conv.idle = 0; ask(voiceFix(t)); }
+      else if (conv.on && ++conv.idle < 3) { conv.restartT = setTimeout(startMic, 600); }   /* nothing heard: try again twice, then stop */
+      else { if (conv.on) endConversation(); note(ui.micNone); }
     }
     r.__end = end;
     function heard() { audioOk = true; }
@@ -875,19 +932,23 @@
     r.onresult = function (e) {
       if (ended) return;
       heard();
-      var interim = '';
-      for (var i = e.resultIndex; i < e.results.length; i++) {
+      var fin = '', interim = '';   /* rebuilt from ALL results each time: avoids the duplicated words some Android browsers produce */
+      for (var i = 0; i < e.results.length; i++) {
         var res = e.results[i];
-        if (res.isFinal) finalText += res[0].transcript; else interim += res[0].transcript;
+        if (res.isFinal) fin += res[0].transcript; else interim += res[0].transcript;
       }
-      input.value = (finalText + interim).trim();
+      finalText = fin;
+      input.value = (fin + interim).trim();
       roomStatus(input.value, true);
+      clearTimeout(silenceT);   /* every new word restarts the countdown; when it runs out, the words are sent */
+      silenceT = setTimeout(function () { if (rec === r) stopMic(); }, SILENCE_MS);
     };
     r.onerror = function (e) {
       if (ended) return;
       errored = true;
       var err = e && e.error;
       if (err === 'aborted') return;
+      if (err === 'no-speech' && conv.on) { errored = false; return; }   /* in a conversation, silence is normal */
       try { console.warn('Uzio voice input error:', err); } catch (x) {}
       if (win.location.protocol === 'file:' && (err === 'not-allowed' || err === 'service-not-allowed')) { note(ui.micFile); return; }
       note(ui[err === 'not-allowed' || err === 'service-not-allowed' ? 'micBlocked' : err === 'no-speech' ? 'micNone' : err === 'audio-capture' ? 'micNoDevice' : err === 'network' ? 'micNet' : 'micErr']);
@@ -902,10 +963,11 @@
       try { r.abort(); } catch (e) {}
       end(true);
     }, 7000));
-    micTimers.push(setTimeout(function () { if (rec === r) stopMic(); }, 20000));
+    micTimers.push(setTimeout(function () { if (rec === r) stopMic(); }, 45000));
   }
 
   function reset() {
+    endConversation(); conv.hist = [];
     histOpen(false); logEl.innerHTML = ''; state.last = null; state.busy = false; chipsEl.innerHTML = ''; micDis(false); cur(false); roomMood('thinking', false);
     start(true);
   }
@@ -1017,7 +1079,7 @@
       if (prompt) ask(prompt);
       setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) {} }, reduce ? 0 : 160);
     } else {
-      stopMic(true);
+      endConversation();
       syncOrb();
       var rf = returnFocus && returnFocus.focus ? returnFocus : doc.querySelector('.uzio-orb');
       returnFocus = null;
@@ -1062,7 +1124,7 @@
       else syncOrb(); /* flies the orb from the corner into the room... */
       cornerOrb(false); /* ...and only then is the corner spot removed */
     } else if (state.room) {
-      state.room = false; stopMic(true); roomMood('listening', false);
+      state.room = false; endConversation(); roomMood('listening', false);
       cornerOrb(true);
       syncOrb(); /* the orb flies back to its corner */
       roomTimer = setTimeout(releasePanel, 700);
@@ -1078,7 +1140,7 @@
     if (sp) {
       if (!panel) build();
       if (!SR) { note(VOICE_NO[curLang()]); return; }
-      if (rec) stopMic(); else startMic();
+      toggleVoice();
       return;
     }
     if (e.target.closest && e.target.closest('.room-orb')) { /* poke Uzio: a happy burst */
