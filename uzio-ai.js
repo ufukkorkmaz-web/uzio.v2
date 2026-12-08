@@ -519,7 +519,7 @@
         de: 'Du bist **' + lbl + '** mit **' + xs + ' XP**. Bis **Level ' + nx + '** fehlen **' + tg + ' XP** (der Ring zeigt ' + li.pct + ' %). XP gibt es für beendete Spiele und erledigte Quests; jede Blokz-Up-Quest bringt **+30 XP**, eine Tap-Rush-Runde **+20 XP**.'
       })[lang];
     }
-    if (kind === 'hello') return (name ? ui.greetNamed.replace('{n}', name) : ui.greet);
+    if (kind === 'hello') { var hi = (name ? ui.greetNamed.replace('{n}', name) : ui.greet), rc = win.UzioGames && win.UzioGames.recap ? win.UzioGames.recap(lang) : ''; return rc ? hi + '\n' + rc : hi; }
     if (kind === 'me') {
       var lv = profile && profile.level && PROFILE_LEVEL[profile.level] ? PROFILE_LEVEL[profile.level][lang] : null;
       var ints = profile && profile.interests && profile.interests.length ? profile.interests.join(', ') : null;
@@ -814,7 +814,7 @@
     var trick = state.room && magicWord(text, lang);
     if (trick) { doMagic(trick, lang); return; }
     var mine = !id && win.UzioGames && win.UzioGames.answer ? win.UzioGames.answer(text, lang) : null;   /* real coins and scores from the wallet */
-    var res = mine ? { text: mine, go: ['play'], rel: [], id: null } : reply(text, { lang: lang, profile: profile(), state: state, id: id, view: isHub ? (win.location.hash.slice(1) || 'home') : null });
+    var res = mine ? { text: mine, go: ['play'], rel: ['modes', 'xp'], id: null } : reply(text, { lang: lang, profile: profile(), state: state, id: id, view: isHub ? (win.location.hash.slice(1) || 'home') : null });
     state.last = res.id || state.last;
     state.busy = true; sendBtn.disabled = true; micDis(true); cur(true); roomMood('thinking', true);
     var t = typing();
@@ -913,7 +913,8 @@
     if (state.started && !force) return;
     state.started = true;
     var lang = curLang(), p = profile();
-    var g = { text: p.name ? UI[lang].greetNamed.replace('{n}', p.name) : UI[lang].greet, go: [], rel: ['can', 'challenge', 'modes', 'shop'] };
+    var rc = win.UzioGames && win.UzioGames.recap ? win.UzioGames.recap(lang) : '';   /* "Last time you played Tap Rush…" */
+    var g = { text: (p.name ? UI[lang].greetNamed.replace('{n}', p.name) : UI[lang].greet) + (rc ? '\n' + rc : ''), go: [], rel: ['can', 'challenge', 'modes', 'shop'] };
     say(g, lang, true);
   }
 
