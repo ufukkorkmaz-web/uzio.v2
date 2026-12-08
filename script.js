@@ -548,6 +548,7 @@
       var on = t.getAttribute('data-view') === id;
       if (on) { t.setAttribute('aria-current', 'page'); activeTab = t; } else t.removeAttribute('aria-current');
     });
+    root.setAttribute('data-view', id);   /* lets CSS style one tab differently (e.g. the chat on Perks) */
     root.style.setProperty('--accent', v.c);
     if (v.ink) root.style.setProperty('--accent-ink', v.ink); else root.style.removeProperty('--accent-ink');
     var dropRan = moveDrop(activeTab);
