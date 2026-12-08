@@ -10,7 +10,7 @@
   var ENDPOINT = win.UZIO_LLM_ENDPOINT || '';
   var TTS = win.speechSynthesis || null;
   var LANG_TAG = { en: 'en-US', tr: 'tr-TR', fr: 'fr-FR', de: 'de-DE' };
-  var RATE = 0.95, PITCH = 1.05;           /* change these two to tune Uzio's voice */
+  var RATE = 1.0, PITCH = 1.2;              /* change these two to tune Uzio's voice */
   var ASK_TIMEOUT_MS = 15000;
 
   /* ---------- the LLM ---------- */
@@ -38,18 +38,32 @@
   function loadVoices() { try { voices = TTS.getVoices() || []; } catch (e) {} }
   if (TTS) { loadVoices(); if (TTS.addEventListener) TTS.addEventListener('voiceschanged', loadVoices); }
 
-  function pickVoice(lang) {
-    var tag = (LANG_TAG[lang] || 'en-US').toLowerCase(), pre = tag.slice(0, 2), best = null, top = -1;
+  /* Browsers don't say whether a voice is male or female, so we go by well-known voice names */
+  var FEMALE = /female|zira|aria|jenny|michelle|sara\b|samantha|karen|moira|tessa|serena|susan|hazel|libby|sonia|emma|ava\b|allison|joanna|salli|kimberly|ivy|zoe|emel|filiz|seda|yelda|julie|hortense|denise|eloise|brigitte|amelie|marie|audrey|katja|hedda|amala|vicki|anna|petra|marlene|nicole|google (us english|deutsch|fran\u00e7ais|t\u00fcrk)/i;
+  var MALE = /\bmale\b|david|mark\b|george|james|guy\b|ryan|christopher|eric\b|roger|steffan|brian|davis|jason|tony|daniel|alex\b|fred\b|tolga|ahmet|jean-?claude|paul\b|henri|claude|guillaume|stefan|conrad|killian|bernd|hans\b|markus|thomas|aaron/i;
+
+  function ranked(lang) {
+    var tag = (LANG_TAG[lang] || 'en-US').toLowerCase(), pre = tag.slice(0, 2), out = [];
     voices.forEach(function (v) {
       var l = (v.lang || '').replace('_', '-').toLowerCase();
       if (l.slice(0, 2) !== pre) return;
-      var s = 0;
+      var fem = FEMALE.test(v.name), s = 0;
       if (l === tag) s += 2;
-      if (/natural|enhanced|premium|neural|google/i.test(v.name)) s += 3;
+      if (/natural|enhanced|premium|neural|online/i.test(v.name)) s += 3;
+      if (/google/i.test(v.name)) s += 1;
+      if (fem) s += 4; else if (MALE.test(v.name)) s -= 6;
       if (v['default']) s += 1;
-      if (s > top) { top = s; best = v; }
+      out.push({ voice: v, score: s });
     });
-    return best;
+    return out.sort(function (a, b) { return b.score - a.score; });
+  }
+
+  function saved(lang) { try { return win.localStorage.getItem('uzio-voice-' + lang) || ''; } catch (e) { return ''; } }
+
+  function pickVoice(lang) {
+    var want = saved(lang), list = ranked(lang), i;
+    if (want) for (i = 0; i < list.length; i++) if (list[i].voice.name === want) return list[i].voice;
+    return list.length ? list[0].voice : null;
   }
 
   /* long text is spoken sentence by sentence (some browsers cut off a single long utterance) */
@@ -105,7 +119,23 @@
     try { var u = new win.SpeechSynthesisUtterance(' '); u.volume = 0; TTS.speak(u); } catch (e) {}
   }
 
+  /* testing helpers, used from the browser console (F12):
+       UzioVoice.listVoices('en')            shows the voices on this device, best first
+       UzioVoice.setVoice('en', 'Voice name') keeps your choice for that language and plays a sample
+       UzioVoice.setVoice('en', '')           goes back to automatic */
+  function listVoices(lang) {
+    var rows = ranked(lang || 'en').map(function (r) { return { name: r.voice.name, lang: r.voice.lang, score: r.score, chosen: r.voice === pickVoice(lang || 'en') }; });
+    try { console.table(rows); } catch (e) {}
+    return rows;
+  }
+  var SAMPLE = { en: 'Hi! I am Uzio. Do you want to play a game with me?', tr: 'Merhaba! Ben Uzio. Benimle bir oyun oynamak ister misin?', fr: 'Salut ! Je suis Uzio. Tu veux jouer avec moi ?', de: 'Hallo! Ich bin Uzio. Möchtest du mit mir spielen?' };
+  function setVoice(lang, name) {
+    try { if (name) win.localStorage.setItem('uzio-voice-' + lang, name); else win.localStorage.removeItem('uzio-voice-' + lang); } catch (e) {}
+    return speak(SAMPLE[lang] || SAMPLE.en, lang);
+  }
+
   win.UzioVoice = {
+    listVoices: listVoices, setVoice: setVoice,
     llmReady: function () { return !!ENDPOINT; },
     ttsReady: function () { return !!(TTS && win.SpeechSynthesisUtterance); },
     ask: ask, speak: speak, cancel: cancel, unlock: unlock
