@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8"><title>Uzio file check</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px}li{margin:6px 0}.ok{color:#1a9b4b}.bad{color:#d92d20}</style>
+<h2>Uzio file check</h2>
+<p>Open this page the same way you open the site. It checks that the game files can be found.</p>
+<p id="where"></p><ul id="out"></ul>
+<script>
+document.getElementById('where').textContent = 'Opened as: ' + location.href;
+var files = ['main-page.html','uzio-wallet.js','uzio-games.js','uzio-games.css','games/uzio-game-sdk.js','games/tap-rush.html','games/blokz-up/index.html','games/blokz-up/three.min.js'];
+var out = document.getElementById('out');
+files.forEach(function (f) {
+  var li = document.createElement('li'); li.textContent = f + ' … checking'; out.appendChild(li);
+  fetch(f).then(function (r) { li.className = r.ok ? 'ok' : 'bad'; li.textContent = f + (r.ok ? ' ✓ found' : ' ✗ not found (' + r.status + ')'); })
+    .catch(function () { li.className = 'bad'; li.textContent = f + ' ✗ could not be read'; });
+});
+var t = document.createElement('li'); t.textContent = 'Page inside a window: checking'; out.appendChild(t);
+var fr = document.createElement('iframe'); fr.style.display = 'none'; fr.src = 'games/tap-rush.html';
+fr.onload = function () { t.className = 'ok'; t.textContent = 'Page inside a window ✓ works'; };
+document.body.appendChild(fr);
+setTimeout(function () { if (!t.className) { t.className = 'bad'; t.textContent = 'Page inside a window ✗ blocked or too slow'; } }, 4000);
+</script>

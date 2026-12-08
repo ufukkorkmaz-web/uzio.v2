@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tap Rush</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0b14; color: #fff; font-family: Inter, system-ui, sans-serif; overflow: hidden; touch-action: manipulation; user-select: none; }
+  #hud { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 16px 20px; font-weight: 700; font-size: 20px; z-index: 2; pointer-events: none; font-variant-numeric: tabular-nums; }
+  #bar { position: absolute; top: 0; left: 0; height: 4px; background: #ff2d55; width: 100%; transform-origin: left; z-index: 3; }
+  #field { position: absolute; inset: 0; }
+  .t { position: absolute; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 35% 30%, #ff7a9c, #ff2d55 60%, #c4143a); box-shadow: 0 0 24px rgba(255, 45, 85, .6); animation: pop .15s ease-out; }
+  @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  #start { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 14px; z-index: 4; background: #0b0b14; }
+  #start h1 { margin: 0; font-size: 40px; } #start p { margin: 0; opacity: .7; }
+  #go { margin-top: 6px; padding: 14px 34px; border: 0; border-radius: 16px; font: 700 18px Inter, system-ui, sans-serif; background: #ff2d55; color: #fff; cursor: pointer; }
+  #end { display: none; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="hud"><span id="time">20</span><span id="score">0</span></div>
+<div id="field"></div>
+<div id="start"><h1>Tap Rush</h1><p>Tap every target before it vanishes.<br>You have 20 seconds.</p><button id="go" type="button">Start</button></div>
+
+<script src="uzio-game-sdk.js"></script>
+<script>
+(function () {
+  var DURATION = 20, field = document.getElementById('field'), scoreEl = document.getElementById('score'),
+      timeEl = document.getElementById('time'), bar = document.getElementById('bar'), startEl = document.getElementById('start');
+  var score = 0, endAt = 0, running = false, spawnT = 0, tickT = 0;
+
+  function spawn() {
+    if (!running) return;
+    var size = 54 + Math.random() * 26, w = field.clientWidth, h = field.clientHeight;
+    var b = document.createElement('button');
+    b.className = 't'; b.type = 'button'; b.setAttribute('aria-label', 'target');
+    b.style.width = b.style.height = size + 'px';
+    b.style.left = Math.random() * (w - size) + 'px';
+    b.style.top = 60 + Math.random() * Math.max(10, h - size - 70) + 'px';
+    var gone = setTimeout(function () { if (b.parentNode) b.remove(); }, 1100);
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (!running) return;
+      clearTimeout(gone); b.remove(); score++; scoreEl.textContent = score;
+    });
+    field.appendChild(b);
+    spawnT = setTimeout(spawn, 380 + Math.random() * 380);
+  }
+  function tick() {
+    var left = Math.max(0, endAt - Date.now());
+    timeEl.textContent = Math.ceil(left / 1000);
+    bar.style.transform = 'scaleX(' + (left / (DURATION * 1000)) + ')';
+    if (left <= 0) return finish();
+    tickT = setTimeout(tick, 100);
+  }
+  function begin() {
+    field.innerHTML = ''; score = 0; scoreEl.textContent = 0; startEl.style.display = 'none';
+    running = true; endAt = Date.now() + DURATION * 1000; spawn(); tick();
+  }
+  function finish() {
+    running = false; clearTimeout(spawnT); clearTimeout(tickT); field.innerHTML = '';
+    if (window.UzioGame) window.UzioGame.finish(score);          /* <-- this one line is the whole Uzio integration */
+    /* Stand-alone (outside Uzio) there is no result card, so show the start screen again with the score. */
+    if (window.parent === window) { startEl.querySelector('p').innerHTML = 'Score: <b>' + score + '</b><br>Tap to go again.'; startEl.style.display = 'grid'; }
+  }
+  document.getElementById('go').addEventListener('click', begin);
+  if (window.UzioGame) window.UzioGame.onRestart(begin);          /* "Play again" in Uzio's result card */
+})();
+</script>
+</body>
+</html>

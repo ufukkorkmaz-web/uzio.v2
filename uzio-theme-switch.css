@@ -1,0 +1,69 @@
+/* Shared day/night switch: the sky sits below a clear optical lens. */
+.switch {
+  position: relative; display: inline-block; flex: none; margin-left: auto;
+  width: 68px; height: 34px; padding: 0; border: 0; border-radius: 999px;
+  overflow: visible; cursor: pointer; background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.switch .theme-scene {
+  position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
+  border: 1px solid #ffffff36;
+  box-shadow: inset 0 1px 2px #ffffff45, inset 0 -2px 5px #07142940, 0 2px 7px #00000020;
+  pointer-events: none;
+}
+.switch .theme-sky { position: absolute; inset: 0; border-radius: inherit; transition: opacity 380ms ease; }
+.switch .theme-day {
+  background: radial-gradient(ellipse at 22% 45%, #fff2b49c, transparent 44%), linear-gradient(155deg,#a5d9f4,#6bb5e8 55%,#4d94ce);
+  opacity: calc(1 - var(--night));
+}
+.switch .theme-night {
+  background: radial-gradient(ellipse at 82% 45%,#809dc280,transparent 45%),linear-gradient(155deg,#365579,#1f3458 55%,#101d36);
+  opacity: var(--night);
+}
+.switch .theme-celestial {
+  position: absolute; top: 50%; width: 20px; height: 20px; display: grid; place-items: center;
+  transform: translateY(-50%); transition: opacity 280ms ease;
+}
+.switch .theme-sun { left: 6px; color: #fff4c0; opacity: calc(1 - var(--night)); filter: drop-shadow(0 0 4px #ffe18b); }
+.switch .theme-moon { right: 6px; color: #edf5ff; opacity: var(--night); filter: drop-shadow(0 0 4px #b2cfff90); }
+.switch .theme-celestial svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.switch .theme-sun svg circle, .switch .theme-moon svg path { fill: currentColor; }
+.switch .theme-thumb {
+  position: absolute; z-index: 2; top: 2px; left: 2px; width: 30px; height: 30px;
+  border-radius: 50%; pointer-events: none;
+  transform: translateX(calc(var(--night) * 34px));
+  transition: transform 380ms cubic-bezier(.22,.8,.25,1);
+}
+.switch .theme-lens {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(150deg,#ffffff25 0%,#ffffff03 38%,#ffffff00 65%,#ffffff15 100%);
+  border: 1px solid #ffffff75;
+  box-shadow: inset 1px 2px 2px #ffffff65, inset -1px -2px 3px #10213a30, 0 2px 5px #08162930;
+  -webkit-backdrop-filter: blur(.4px) saturate(1.18);
+  backdrop-filter: blur(.4px) saturate(1.18);
+  transform: scale(1); transition: transform 270ms cubic-bezier(.2,.75,.25,1), box-shadow 270ms ease;
+}
+/* SVG displacement samples the actual backdrop where supported. */
+@supports (backdrop-filter: url(#uzio-lens-refraction)) {
+  .switch .theme-lens { backdrop-filter: url(#uzio-lens-refraction) saturate(1.12); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .switch:hover .theme-lens {
+    transform: scale(1.32);
+    box-shadow: inset 1px 2px 3px #ffffff85,inset -1px -2px 3px #10213a35,0 3px 9px #08162940;
+  }
+}
+.switch:focus-visible { outline: 2px solid var(--accent,#159ff5); outline-offset: 5px; }
+/* Preserve the control motion during the existing page-wide fallback transition. */
+.theming .switch .theme-thumb { transition: transform 380ms cubic-bezier(.22,.8,.25,1) !important; }
+.theming .switch .theme-lens { transition: transform 270ms cubic-bezier(.2,.75,.25,1),box-shadow 270ms ease !important; }
+.theming .switch .theme-sky,.theming .switch .theme-celestial { transition: opacity 380ms ease !important; }
+@media (prefers-reduced-motion: no-preference) {
+  button.switch .theme-thumb { view-transition-name: uzio-theme-thumb; }
+  ::view-transition-group(uzio-theme-thumb) { animation-duration: 380ms; animation-timing-function: cubic-bezier(.22,.8,.25,1); z-index: 3; }
+  ::view-transition-old(uzio-theme-thumb), ::view-transition-new(uzio-theme-thumb) { animation-duration: 260ms; }
+}
+:root:active-view-transition button.switch .theme-thumb { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .switch *, .theming .switch * { transition: none !important; }
+}

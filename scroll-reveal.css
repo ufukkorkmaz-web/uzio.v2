@@ -1,0 +1,15 @@
+/* Cinematic, reversible focus and dissolve for dashboard content only. */
+@media (prefers-reduced-motion: no-preference) {
+  #view > .scroll-reveal, #panel .scroll-reveal {
+    animation: none;
+    opacity: var(--scroll-opacity, 1);
+    translate: 0 var(--scroll-shift, 0px);
+    filter: var(--scroll-focus, none);
+  }
+  #view > .scroll-reveal:focus-within, #panel .scroll-reveal:focus-within {
+    opacity: 1;
+    translate: none;
+    filter: none;
+  }
+  #panel .scroll-reveal.scroll-hidden:not(:focus-within) { pointer-events: none; }
+}

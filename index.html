@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Uzio</title>
+<meta name="theme-color" content="#f2f2f7">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:title" content="Uzio">
+<meta property="og:image" content="assets/uzio-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<script>try{var t=localStorage.getItem('uzio-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="uzio-theme-switch.css">
+<link rel="stylesheet" href="uzio-ai.css">
+<link rel="stylesheet" href="uzio-cursor.css">
+<link rel="stylesheet" href="uzio-personality.css">
+<script src="uzio-personality.js"></script>
+<script src="smooth-scroll.js" defer></script>
+<script src="glass-scrollbar.js" defer></script>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Uzio"><img class="brand-logo logo-light" src="assets/uzio-logo-dark.png" alt="Uzio"><img class="brand-logo logo-dark" src="assets/uzio-logo.png" alt="Uzio"><img class="brand-icon" src="assets/favicon-192.png" alt="Uzio"></a>
+    <div class="actions">
+      <div class="pop" id="langPop">
+        <button class="round-btn glass lang-btn" id="langBtn" type="button" aria-expanded="false" aria-controls="langMenu"><span id="langCode">EN</span></button>
+        <div class="menu glass" id="langMenu" inert>
+          <button class="menu-item" type="button" data-lang="en" aria-current="true"><span class="flag">🇬🇧</span><span>English</span><span class="check">✓</span></button>
+          <button class="menu-item" type="button" data-lang="tr"><span class="flag">🇹🇷</span><span>Türkçe</span><span class="check">✓</span></button>
+          <button class="menu-item" type="button" data-lang="fr"><span class="flag">🇫🇷</span><span>Français</span><span class="check">✓</span></button>
+          <button class="menu-item" type="button" data-lang="de"><span class="flag">🇩🇪</span><span>Deutsch</span><span class="check">✓</span></button>
+        </div>
+      </div>
+      <div class="pop" id="morePop">
+        <button class="round-btn glass" id="moreBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+        <div class="menu glass" id="moreMenu" inert>
+          <a class="menu-item" href="main-page.html" id="menuEnter">Play</a>
+          <button class="menu-item theme-row" type="button" id="themeToggle"><span id="themeLabel">Dark mode</span><span class="switch" aria-hidden="true"><span class="theme-scene" aria-hidden="true"><span class="theme-sky theme-day"></span><span class="theme-sky theme-night"></span><span class="theme-celestial theme-sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-celestial theme-moon"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span></span><span class="theme-thumb" aria-hidden="true"><span class="theme-lens"></span></span></span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="hero">
+    <section class="copy">
+      <h1 id="headline">Meet Uzio.<br><span class="grad">Game on.</span></h1>
+      <p class="lead" id="lead">Short games, daily challenges and a little competition.</p>
+      <div class="ctas">
+        <a class="btn primary" href="main-page.html#home" id="startBtn">Play <span aria-hidden="true">→</span></a>
+        <a class="btn secondary" href="main-page.html#play" id="tryBtn">Quick play</a>
+      </div>
+      <div class="proof" aria-label="Highlights">
+        <span id="proof1">⚡ Short games</span><span class="dot"></span><span id="proof2">🎯 Daily challenges</span><span class="dot"></span><span id="proof3">🏆 Rewards</span>
+      </div>
+    </section>
+
+    <section class="visual" aria-label="Uzio character">
+      <div class="halo"></div>
+      <div class="bubble glass b1"><b>Quick round</b><span id="bubble1">2–5 min</span></div>
+      <div class="bubble glass b2"><b>Personal best</b><span id="bubble2">Beat your best</span></div>
+      <div class="bubble glass b3"><b>+35 XP</b><span id="bubble3">Daily streak</span></div>
+      <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div>
+      <a class="uzio-orb" href="main-page.html#uzio-ai" aria-label="Open Uzio AI">
+        <span class="orb-body" id="orbBody">
+          <canvas id="uzioOrb" width="512" height="512" aria-hidden="true"></canvas>
+          <span class="orb-fx" aria-hidden="true"><span class="hat" id="orbHat"></span></span>
+        </span>
+      </a>
+    </section>
+  </main>
+</div>
+<script src="landing.js"></script>
+<script src="uzio-cursor.js"></script>
+<script src="uzio-ai.js"></script>
+<svg class="theme-optics" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs><filter id="uzio-lens-refraction" x="0" y="0" width="100%" height="100%" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feImage href="data:image/png;base64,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" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale=".32" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+</body>
+</html>

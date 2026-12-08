@@ -1,0 +1,55 @@
+/* Only chrome material is adjusted; the navbar goo filter and tab styles are untouched. */
+:root[data-quality="balanced"] .glass { -webkit-backdrop-filter:blur(18px) saturate(1.6); backdrop-filter:blur(18px) saturate(1.6); }
+:root[data-quality="performance"] .glass { -webkit-backdrop-filter:blur(8px) saturate(1.25); backdrop-filter:blur(8px) saturate(1.25); }
+@supports (backdrop-filter:url(#uzio-nav-optics)) {
+  :root[data-quality="balanced"] .tabs.glass.optics-ready { backdrop-filter:blur(18px) saturate(1.6) url(#uzio-nav-optics); }
+  :root[data-quality="balanced"] .back-top.glass.optics-ready { backdrop-filter:blur(18px) saturate(1.6) url(#uzio-top-optics); }
+}
+:root[data-quality="performance"] .tabs.glass.optics-ready,
+:root[data-quality="performance"] .back-top.glass.optics-ready { backdrop-filter:blur(8px) saturate(1.25); }
+:root[data-quality="performance"] .wallpaper i { animation:none; filter:none; }
+:root[data-quality="performance"] .card, :root[data-quality="performance"] .tile { box-shadow:0 1px 3px rgba(0,0,0,.12); }
+:root[data-quality="performance"] #panel .scroll-reveal, :root[data-quality="performance"] #view .scroll-reveal { filter:none; }
+/* Touch feedback uses independent scale, so scroll translation stays intact. */
+@media (hover:none) {
+  #panel .tile:hover, #panel .thumb:hover, #panel .badge:hover, #panel .perk-item:hover, #panel .btn:hover { transform:none; }
+  #panel .tile:hover::after { opacity:.1; transform:none; }
+  #panel .thumb:hover .emo { transform:none; }
+  #panel .btn:hover { filter:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .uzio-touch-pressed { scale:.96 !important; }
+  #panel :is(button,a,.tile,.thumb,[data-act]), .actions button, .back-top, .onb button { transition-property:transform,scale,opacity,background-color,box-shadow,filter; transition-duration:.22s; transition-timing-function:cubic-bezier(.2,.8,.25,1); }
+  .uzio-touch-pressed { transition-duration:85ms !important; }
+
+}
+@media (prefers-reduced-motion:reduce) { .uzio-touch-pressed { opacity:.75; } }
+
+/* Stagger each content element, never the navbar or AI room. The scroll
+   opacity stays in the equation so an offscreen card cannot flash visible. */
+@media (prefers-reduced-motion:no-preference) {
+  #view > .tab-zoom-in, #panel .tab-zoom-in {
+    --tab-start-scale: .90;
+    --tab-overshoot: 1.012;
+    animation: uzio-tab-zoom 460ms cubic-bezier(.22,.75,.25,1) var(--tab-delay,0ms) both;
+    transform-origin: center center;
+  }
+  :root[data-quality="balanced"] :is(#view,#panel) .tab-zoom-in {
+    --tab-start-scale: .94;
+    --tab-overshoot: 1.006;
+    animation-duration: 380ms;
+  }
+  :root[data-quality="performance"] :is(#view,#panel) .tab-zoom-in {
+    --tab-start-scale: .97;
+    --tab-overshoot: 1;
+    animation-duration: 270ms;
+  }
+  @keyframes uzio-tab-zoom {
+    0% { opacity:0; scale:var(--tab-start-scale); }
+    72% { opacity:var(--scroll-opacity,1); scale:var(--tab-overshoot); }
+    100% { opacity:var(--scroll-opacity,1); scale:1; }
+  }
+  #view > .tab-zoom-in:focus-within, #panel .tab-zoom-in:focus-within {
+    animation:none; opacity:1; scale:1;
+  }
+}
