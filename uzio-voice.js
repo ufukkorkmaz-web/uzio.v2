@@ -80,7 +80,7 @@
     return out;
   }
 
-  var talking = false, mouthLvl = 0, mouthT = 0;
+  var talking = false, mouthLvl = 0, mouthT = 0, shapeNow = 0, shapeGoal = 0, shapeAt = 0;
   var gen = 0;   /* every speak()/cancel() bumps this, so callbacks from an old speech are ignored */
   function cancel() {
     gen++; talking = false;
@@ -141,6 +141,10 @@
     var dt = Math.min(0.1, Math.max(0, (nowMs - mouthT) / 1000)); mouthT = nowMs;
     var t = nowMs / 1000, want = 0;
     if (talking) want = 0.3 + 0.5 * Math.abs(Math.sin(t * 9.3)) * (0.55 + 0.45 * Math.abs(Math.sin(t * 3.7 + 1.3)));
+    /* every 120-260 ms the mouth picks a new shape: 0 = round "O", 1 = open "D" (like a laugh), in between = a mix */
+    if (talking && nowMs > shapeAt) { shapeGoal = [0, 0.35, 0.7, 1, 1][Math.floor(Math.random() * 5)]; shapeAt = nowMs + 120 + Math.random() * 140; }
+    shapeNow += (shapeGoal - shapeNow) * (1 - Math.exp(-dt * 16));
+    win.UzioVoice.shape = shapeNow;
     mouthLvl += (want - mouthLvl) * (1 - Math.exp(-dt * (want > mouthLvl ? 28 : 16)));
     return mouthLvl < 0.02 ? 0 : mouthLvl;
   }
