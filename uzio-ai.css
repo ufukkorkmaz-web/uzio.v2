@@ -51,6 +51,9 @@
 .uai-msg code { font-size: .88em; padding: 1px 6px; border-radius: 6px; background: var(--fill2, rgba(120, 120, 128, .2)); }
 .uai-bot { align-self: flex-start; border-bottom-left-radius: 7px; background: var(--fill, rgba(120, 120, 128, .12)); }
 .uai-me { align-self: flex-end; border-bottom-right-radius: 7px; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--uai-accent) 75%, #fff), var(--uai-accent)); box-shadow: 0 6px 16px color-mix(in srgb, var(--uai-accent) 32%, transparent); }
+/* Perks: the accent is bright lime, so the player's own messages use dark text (light and dark mode) */
+html[data-view="perks"] .uai-me, html[style*="b8ff1f"] .uai-me { color: #111 !important; }
+html[data-view="perks"] .uai-me code, html[style*="b8ff1f"] .uai-me code { background: rgba(0, 0, 0, .12); }
 .uai-typing { display: flex; gap: 5px; padding: 14px 16px; }
 .uai-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg2, rgba(60, 60, 67, .6)); animation: uaiDot 1s ease-in-out infinite; }
 .uai-typing i:nth-child(2) { animation-delay: .15s; }
