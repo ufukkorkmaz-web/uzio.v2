@@ -80,9 +80,10 @@
     return out;
   }
 
+  var talking = false, mouthLvl = 0, mouthT = 0;
   var gen = 0;   /* every speak()/cancel() bumps this, so callbacks from an old speech are ignored */
   function cancel() {
-    gen++;
+    gen++; talking = false;
     if (TTS) { try { TTS.cancel(); } catch (e) {} }
   }
 
@@ -96,18 +97,18 @@
       if (my !== gen) return;
       if (i >= parts.length) { finish(); return; }
       var txt = parts[i++], fired = false, wd = 0;
-      function adv() { if (fired) return; fired = true; clearTimeout(wd); next(); }
+      function adv() { if (fired) return; fired = true; clearTimeout(wd); talking = false; next(); }
       var u = new win.SpeechSynthesisUtterance(txt);
       u.lang = LANG_TAG[lang] || 'en-US';
       var v = pickVoice(lang); if (v) u.voice = v;
       u.rate = RATE; u.pitch = PITCH;
       u.onend = adv;
       u.onerror = function (e) {
-        if (e && (e.error === 'canceled' || e.error === 'interrupted')) { fired = true; clearTimeout(wd); return; }
+        if (e && (e.error === 'canceled' || e.error === 'interrupted')) { fired = true; clearTimeout(wd); talking = false; return; }
         adv();
       };
       wd = setTimeout(adv, 5000 + txt.length * 110);   /* safety net: some browsers never fire "end" */
-      try { TTS.resume(); TTS.speak(u); } catch (e) { adv(); }
+      try { TTS.resume(); talking = true; TTS.speak(u); } catch (e) { adv(); }
     }
     next();
     return true;
@@ -134,7 +135,18 @@
     return speak(SAMPLE[lang] || SAMPLE.en, lang);
   }
 
+  /* mouth(): 0..1, read by the orb every frame. A browser voice gives us no audio to measure, so while a sentence is
+     being spoken the mouth moves in a speech-like rhythm; between sentences it closes. */
+  function mouth(nowMs) {
+    var dt = Math.min(0.1, Math.max(0, (nowMs - mouthT) / 1000)); mouthT = nowMs;
+    var t = nowMs / 1000, want = 0;
+    if (talking) want = 0.3 + 0.5 * Math.abs(Math.sin(t * 9.3)) * (0.55 + 0.45 * Math.abs(Math.sin(t * 3.7 + 1.3)));
+    mouthLvl += (want - mouthLvl) * (1 - Math.exp(-dt * (want > mouthLvl ? 28 : 16)));
+    return mouthLvl < 0.02 ? 0 : mouthLvl;
+  }
+
   win.UzioVoice = {
+    mouth: mouth,
     listVoices: listVoices, setVoice: setVoice,
     llmReady: function () { return !!ENDPOINT; },
     ttsReady: function () { return !!(TTS && win.SpeechSynthesisUtterance); },
