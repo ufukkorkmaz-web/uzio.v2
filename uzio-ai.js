@@ -183,7 +183,7 @@
 
     { id: 'xp', t: T('XP & levels', 'XP ve seviyeler', 'XP et niveaux', 'XP & Level'),
       k: ['xp', 'level', 'levels', 'level up', 'experience', 'progress', 'explorer', 'level 7', 'level 8', 'earn xp', 'next unlock', 'mystery profile aura', 'aura', 'seviye', 'seviyeler', 'deneyim', 'ilerleme', 'kasif', 'niveau', 'niveaux', 'progression', 'explorateur', 'stufe', 'fortschritt', 'entdecker'],
-      w: 1.1,
+      w: 1.1, dynamic: 'level',
       a: T('You’re **Level 7 · Explorer** with **2,340 XP**. You need **660 XP** to reach **Level 8** (the ring shows 78%), which unlocks the **Mystery Profile Aura**, a cosmetic reward. Earn XP from every game (Boss Battle pays **+180**), from the Neon Vault mission (**+120**), from quests, and faster with **Double XP Hour** or an **XP Booster**.',
            '**7. Seviye · Kâşif**’sin ve **2.340 XP**’n var. **8. seviyeye** **660 XP** kaldı (halka %78’i gösteriyor); bu seviye **Mystery Profile Aura** kozmetik ödülünü açar. XP’yi her oyundan (Boss Battle **+180**), Neon Vault görevinden (**+120**), görevlerden ve **Çift XP Saati** veya **XP Booster** ile daha hızlı kazanırsın.',
            'Tu es **niveau 7 · Explorateur** avec **2 340 XP**. Il te faut **660 XP** pour le **niveau 8** (l’anneau indique 78 %), qui débloque l’**aura de profil mystère**, une récompense cosmétique. Gagne des XP à chaque jeu (Boss Battle **+180**), via Neon Vault (**+120**), les quêtes, et plus vite avec l’**Heure XP double** ou un **XP Booster**.',
@@ -509,6 +509,16 @@
   function dyn(kind, lang, q, profile, ctx) {
     var name = profile && profile.name, ui = UI[lang];
     if (kind === 'challenge') return makeChallenge(lang, q, profile);
+    if (kind === 'level') {
+      var wl2 = win.UzioWallet, li = wl2 ? wl2.level() : { level: 7, xp: 2340, toGo: 660, pct: 34 };
+      var lbl = wl2 ? wl2.levelLabel(li.level, lang) : 'Level 7 · Explorer', xs = li.xp.toLocaleString(lang), tg = li.toGo.toLocaleString(lang), nx = li.level + 1;
+      return ({
+        en: 'You’re **' + lbl + '** with **' + xs + ' XP**. You need **' + tg + ' XP** to reach **Level ' + nx + '** (the ring shows ' + li.pct + '%). Earn XP by finishing games and completing quests; every Blokz Up quest gives **+30 XP**, and a Tap Rush round gives **+20 XP**.',
+        tr: 'Durumun: **' + lbl + '**, **' + xs + ' XP**’n var. **' + nx + '. seviyeye** **' + tg + ' XP** kaldı (halka %' + li.pct + '’i gösteriyor). XP’yi oyun bitirerek ve görev tamamlayarak kazanırsın; her Blokz Up görevi **+30 XP**, bir Tap Rush turu **+20 XP** verir.',
+        fr: 'Tu es **' + lbl + '** avec **' + xs + ' XP**. Il te faut **' + tg + ' XP** pour le **niveau ' + nx + '** (l’anneau indique ' + li.pct + ' %). Gagne des XP en terminant des jeux et des quêtes ; chaque quête de Blokz Up donne **+30 XP**, une partie de Tap Rush **+20 XP**.',
+        de: 'Du bist **' + lbl + '** mit **' + xs + ' XP**. Bis **Level ' + nx + '** fehlen **' + tg + ' XP** (der Ring zeigt ' + li.pct + ' %). XP gibt es für beendete Spiele und erledigte Quests; jede Blokz-Up-Quest bringt **+30 XP**, eine Tap-Rush-Runde **+20 XP**.'
+      })[lang];
+    }
     if (kind === 'hello') return (name ? ui.greetNamed.replace('{n}', name) : ui.greet);
     if (kind === 'me') {
       var lv = profile && profile.level && PROFILE_LEVEL[profile.level] ? PROFILE_LEVEL[profile.level][lang] : null;
@@ -521,7 +531,8 @@
       }[lang];
       if (!name) return L[0];
       var wl = win.UzioWallet ? win.UzioWallet.get() : null;
-      if (wl) L[2] = L[2].replace(/2[.,\u202f\u00a0 ]?340/, wl.xp.toLocaleString(lang)).replace(/640/, wl.coins.toLocaleString(lang)).replace(/\s*\((?:sample stats for now|şimdilik örnek veriler|stats d’exemple pour l’instant|aktuell Beispielwerte)\)/, '');
+      if (wl) { var lb = win.UzioWallet.levelLabel(win.UzioWallet.level().level, lang), xs3 = wl.xp.toLocaleString(lang), cs3 = wl.coins.toLocaleString(lang);
+        L[2] = ({ en: lb + ' with ' + xs3 + ' XP and ' + cs3 + ' coins', tr: lb + '; ' + xs3 + ' XP ve ' + cs3 + ' jeton', fr: lb + ' avec ' + xs3 + ' XP et ' + cs3 + ' pièces', de: lb + ' mit ' + xs3 + ' XP und ' + cs3 + ' Münzen' })[lang]; }
       var out = L[1].replace('{n}', name) + ': ' + L[2] + '.';
       if (lv) out += '\n' + L[3] + ': **' + lv + '**';
       if (ints) out += '\n' + L[4] + ': ' + ints;
