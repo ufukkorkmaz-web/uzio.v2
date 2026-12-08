@@ -15,11 +15,11 @@
     { id: 'tap-rush', name: 'Tap Rush', icon: '🎯', color: 'var(--pink)',
       desc: 'Tap the targets as fast as you can for 20 seconds.', time: '20 sec', tag: '+ Coins',
       url: 'games/tap-rush.html',
-      rate: 2, max: 80, dailyCap: 300, xp: 15 }
+      rate: 2, max: 80, dailyCap: 300, xp: 20 }
     ,{ id: 'blokz-up', name: 'Blokz Up', icon: '🧱', color: 'var(--green)',
-      desc: 'Build, mine and explore a block world. Finish the quests to earn coins.', time: '6 quests', tag: '+20 / quest',
+      desc: 'Build, mine and explore a block world. Finish the quests to earn coins and XP.', time: '6 quests', tag: '+20 🪙 +30 XP',
       url: 'games/blokz-up/index.html',
-      taskCoins: 20, dailyCap: 120, xp: 0 }
+      taskCoins: 20, taskXp: 30, dailyCap: 120 }
     /* , { id: 'my-game', name: 'My Game', icon: '🚀', color: 'var(--blue)', desc: '…', time: '2 min', tag: '+ Coins',
            url: 'games/my-game.html', rate: 1, max: 100, dailyCap: 300, xp: 20 } */
   ];
@@ -36,6 +36,8 @@
     balance: ['Your coins', 'Jetonların', 'Tes pièces', 'Deine Münzen'],
     again:   ['Play again', 'Tekrar oyna', 'Rejouer', 'Nochmal spielen'],
     done:    ['Done', 'Tamam', 'Terminé', 'Fertig'],
+    lvUp:    ['Level up! You reached Level {n}', 'Seviye atladın! {n}. seviyeye ulaştın', 'Niveau supérieur ! Tu as atteint le niveau {n}', 'Level-up! Du hast Level {n} erreicht'],
+    lvShort: ['Lv', 'Sv', 'Niv.', 'Lv'],
     quest:   ['Task complete!', 'Görev tamam!', 'Tâche terminée !', 'Aufgabe erledigt!'],
     failT:   ['This game didn’t load in the window', 'Oyun pencerede yüklenemedi', 'Le jeu ne s’est pas chargé dans la fenêtre', 'Das Spiel wurde im Fenster nicht geladen'],
     failP:   ['Your preview tool may not allow games inside a window, or the game files are missing. Tried to load:', 'Önizleme aracın pencere içinde oyunlara izin vermiyor olabilir ya da oyun dosyaları eksik. Yüklenmeye çalışılan adres:', 'Ton outil d’aperçu n’autorise peut-être pas les jeux dans une fenêtre, ou les fichiers du jeu manquent. Adresse essayée :', 'Dein Vorschau-Tool erlaubt vielleicht keine Spiele im Fenster, oder die Spieldateien fehlen. Versuchte Adresse:'],
@@ -55,8 +57,18 @@
       if (el.textContent !== v) el.textContent = v;
     });
   }
-  if (window.UzioWallet) window.UzioWallet.onChange(paintCoins);
-  new MutationObserver(paintCoins).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  function paintLevel() {
+    if (!window.UzioWallet) return;
+    var i = window.UzioWallet.level();
+    Array.prototype.forEach.call(document.querySelectorAll('.ug-lvl'), function (el) {
+      var v = T('lvShort') + ' ' + i.level + ' · ' + i.pct + '%';
+      if (el.textContent !== v) el.textContent = v;
+    });
+  }
+  if (window.UzioWallet) window.UzioWallet.onChange(function () { paintCoins(); paintLevel(); });
+  /* reaching Level 8 unlocks the Rising Star badge */
+  document.addEventListener('uzio:level-up', function (e) { if (e.detail && e.detail.level >= 8 && window.UzioBadges) window.UzioBadges.unlock('rising'); });
+  new MutationObserver(function () { paintCoins(); paintLevel(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   /* ---------- the player overlay ---------- */
   var box = null, frame = null, cur = null, returnFocus = null, lastResultAt = 0, doneTasks = {}, popT = 0, readyT = 0, helloT = 0, gotHello = false, popup = null;
@@ -69,7 +81,7 @@
     box.inert = true;
     box.innerHTML =
       '<div class="ug-card">' +
-        '<div class="ug-top"><b class="ug-title"></b><span class="ug-coins">🪙 <span data-uz-coins></span></span>' +
+        '<div class="ug-top"><b class="ug-title"></b><span class="ug-lv"><span class="ug-lvl"></span></span><span class="ug-coins">🪙 <span data-uz-coins></span></span>' +
         '<button class="ug-x" type="button" data-ug="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button></div>' +
         '<div class="ug-stage"><div class="ug-load"></div><iframe class="ug-frame" title="Game" allow="fullscreen; autoplay" referrerpolicy="no-referrer"></iframe>' +
         '<div class="ug-result" hidden></div></div>' +
@@ -101,7 +113,7 @@
     gotHello = false; popup = null; hideFail();
     clearTimeout(helloT); helloT = setTimeout(function () { if (!gotHello && cur === g && g.sdk !== false) showFail(g); }, 4500);
     clearTimeout(readyT); readyT = setTimeout(function () { if (box) box.classList.add('ready'); }, 1500);   /* never get stuck on "Loading…" */
-    paintCoins();
+    paintCoins(); paintLevel();
     box.inert = false;
     box.classList.add('open');
     document.documentElement.classList.add('ug-lock');
@@ -146,6 +158,8 @@
         (res.newBest ? '<div class="ug-best">🏆 ' + T('best') + '</div>' : '') +
         '<div class="ug-score"><small>' + T('score') + '</small><b>' + fmt(res.score) + '</b></div>' +
         '<div class="ug-earn' + (res.coins > 0 ? ' pos' : '') + '">' + esc(line) + '</div>' +
+        (res.xp ? '<div class="ug-xp">+' + fmt(res.xp) + ' XP</div>' : '') +
+        (res.levelUp ? '<div class="ug-up">⬆️ ' + esc(T('lvUp').replace('{n}', res.level)) + '</div>' : '') +
         '<div class="ug-bal">' + T('balance') + ': 🪙 <b>' + fmt(res.balance) + '</b></div>' +
         '<div class="ug-btns"><button type="button" class="ug-b main" data-ug="again">' + T('again') + '</button>' +
         '<button type="button" class="ug-b" data-ug="close">' + T('done') + '</button></div>' +
@@ -165,9 +179,9 @@
       var tg = cur;
       if (!tg.taskCoins || typeof d.task !== 'string' || doneTasks[d.task]) return;       /* each task pays once per opening */
       doneTasks[d.task] = 1;
-      var ta = window.UzioWallet.award({ id: tg.id, coins: tg.taskCoins, dailyCap: tg.dailyCap });
-      paintCoins();
-      pop(ta.coins > 0 ? '+' + fmt(ta.coins) + ' 🪙  ' + T('quest') : T('capped'));
+      var ta = window.UzioWallet.award({ id: tg.id, coins: tg.taskCoins, xp: tg.taskXp, dailyCap: tg.dailyCap });
+      paintCoins(); paintLevel();
+      pop(ta.coins > 0 ? '+' + fmt(ta.coins) + ' 🪙' + (ta.xp ? ' +' + fmt(ta.xp) + ' XP' : '') + '  ' + T('quest') + (ta.levelUp ? ' · ' + T('lvUp').replace('{n}', ta.level) : '') : T('capped'));
       return;
     }
     if (d.type !== 'finish') return;
@@ -177,7 +191,7 @@
     var score = Math.max(0, Math.floor(+d.score) || 0);
     var g = cur;
     var res = window.UzioWallet.recordGame({ id: g.id, name: g.name, score: score, rate: g.rate, max: g.max, dailyCap: g.dailyCap, xp: g.xp });
-    paintCoins();
+    paintCoins(); paintLevel();
     showResult(g, res);
     try { document.dispatchEvent(new CustomEvent('uzio:game-result', { detail: { id: g.id, score: score, coins: res.coins, newHighScore: res.newBest && res.bestBefore > 0, won: d.won } })); } catch (er) {}
   });
