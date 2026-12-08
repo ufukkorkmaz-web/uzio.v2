@@ -86,7 +86,7 @@
     var VS = 'attribute vec2 a;varying vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
     var FS = [
 'precision highp float;',
-'uniform vec2 uRes;uniform float uTime;uniform vec2 uGaze;uniform float uBlink;uniform float uWink;uniform float uHappy;uniform float uSpin;uniform float uDark;',
+'uniform vec2 uRes;uniform float uTime;uniform vec2 uGaze;uniform float uBlink;uniform float uWink;uniform float uHappy;uniform float uTalk;uniform float uSpin;uniform float uDark;',
 'varying vec2 vUv;',
 'const vec3 C0=vec3(.118,.655,1.);const vec3 C1=vec3(1.,.176,.459);const vec3 C2=vec3(.722,1.,.122);',
 'const vec3 C3=vec3(.706,.302,1.);const vec3 C4=vec3(1.,.631,.102);',
@@ -156,9 +156,10 @@
 '  float s1=m.x/.125;',
 '  float line=smoothstep(.019,.011,abs(m.y-(.03*s1*s1-.03)))*smoothstep(1.,.82,abs(s1));',
 '  vec2 me=m-vec2(0.,-.035);',
-'  float od=length(me/vec2(.07+.02*uHappy,.012+.06*uHappy));',
+'  float mo=max(uHappy,uTalk*1.7);',
+'  float od=length(me/vec2(.07+.02*uHappy+.035*uTalk,.012+.06*uHappy+.11*uTalk));',
 '  float open=smoothstep(1.,.86,od);',
-'  float mk=mix(line,open,smoothstep(.12,.5,uHappy))*fm;',
+'  float mk=mix(line,open,smoothstep(.12,.5,mo))*fm;',
 '  c=mix(c,ink,mk);',
 '  float tongue=open*smoothstep(.1,.5,uHappy)*smoothstep(-.012,-.04,me.y)*fm;',
 '  c=mix(c,vec3(1.,.42,.58),tongue);',
@@ -190,7 +191,7 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var U = {};
-    ['uRes', 'uTime', 'uGaze', 'uBlink', 'uWink', 'uHappy', 'uSpin', 'uDark'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    ['uRes', 'uTime', 'uGaze', 'uBlink', 'uWink', 'uHappy', 'uTalk', 'uSpin', 'uDark'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     gl.clearColor(0, 0, 0, 0);
 
     function fit() {
@@ -397,6 +398,7 @@
       gl.uniform1f(U.uBlink, blink);
       gl.uniform1f(U.uWink, wink);
       gl.uniform1f(U.uHappy, happy);
+      gl.uniform1f(U.uTalk, reduce ? 0 : (window.UzioVoice && window.UzioVoice.mouth ? window.UzioVoice.mouth(now) : 0)); /* mouth opens while Uzio speaks */
       gl.uniform1f(U.uSpin, o.spin);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
