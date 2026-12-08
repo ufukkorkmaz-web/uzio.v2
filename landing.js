@@ -86,7 +86,7 @@
     var VS = 'attribute vec2 a;varying vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
     var FS = [
 'precision highp float;',
-'uniform vec2 uRes;uniform float uTime;uniform vec2 uGaze;uniform float uBlink;uniform float uWink;uniform float uHappy;uniform float uTalk;uniform float uSpin;uniform float uDark;',
+'uniform vec2 uRes;uniform float uTime;uniform vec2 uGaze;uniform float uBlink;uniform float uWink;uniform float uHappy;uniform float uTalk;uniform float uShape;uniform float uSpin;uniform float uDark;',
 'varying vec2 vUv;',
 'const vec3 C0=vec3(.118,.655,1.);const vec3 C1=vec3(1.,.176,.459);const vec3 C2=vec3(.722,1.,.122);',
 'const vec3 C3=vec3(.706,.302,1.);const vec3 C4=vec3(1.,.631,.102);',
@@ -159,9 +159,12 @@
 '  float mo=max(uHappy,uTalk*1.7);',
 '  float od=length(me/vec2(.07+.02*uHappy+.035*uTalk,.012+.06*uHappy+.11*uTalk));',
 '  float open=smoothstep(1.,.86,od);',
+'  vec2 dq=vec2(me.x/(.085+.06*uTalk),(me.y-.03)/(.03+.15*uTalk));',
+'  float openD=smoothstep(1.,.84,length(dq))*smoothstep(.03,-.03,dq.y);',
+'  open=mix(open,openD,uShape*step(.001,uTalk));',
 '  float mk=mix(line,open,smoothstep(.12,.5,mo))*fm;',
 '  c=mix(c,ink,mk);',
-'  float tongue=open*smoothstep(.1,.5,uHappy)*smoothstep(-.012,-.04,me.y)*fm;',
+'  float tongue=open*smoothstep(.1,.5,mo)*smoothstep(-.012,-.04,me.y)*fm;',
 '  c=mix(c,vec3(1.,.42,.58),tongue);',
 '  c+=vec3(1.)*smoothstep(1.,0.,length((q-vec2(-.4,.5))/vec2(.3,.14)))*.6;',
 '  c+=vec3(1.)*smoothstep(1.,0.,length((q-vec2(.42,-.55))/vec2(.2,.06)))*.22;',
@@ -191,7 +194,7 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var U = {};
-    ['uRes', 'uTime', 'uGaze', 'uBlink', 'uWink', 'uHappy', 'uTalk', 'uSpin', 'uDark'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    ['uRes', 'uTime', 'uGaze', 'uBlink', 'uWink', 'uHappy', 'uTalk', 'uShape', 'uSpin', 'uDark'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
     gl.clearColor(0, 0, 0, 0);
 
     function fit() {
@@ -398,7 +401,8 @@
       gl.uniform1f(U.uBlink, blink);
       gl.uniform1f(U.uWink, wink);
       gl.uniform1f(U.uHappy, happy);
-      gl.uniform1f(U.uTalk, reduce ? 0 : (window.UzioVoice && window.UzioVoice.mouth ? window.UzioVoice.mouth(now) : 0)); /* mouth opens while Uzio speaks */
+      var tk = reduce ? 0 : (window.UzioVoice && window.UzioVoice.mouth ? window.UzioVoice.mouth(now) : 0); /* mouth opens while Uzio speaks */
+      gl.uniform1f(U.uTalk, tk); gl.uniform1f(U.uShape, (window.UzioVoice && window.UzioVoice.shape) || 0); /* 0 = round O, 1 = laughing D */
       gl.uniform1f(U.uSpin, o.spin);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
