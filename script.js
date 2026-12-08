@@ -113,6 +113,12 @@
     if (interest && d[interest[2]]) return lead + interest[1] + ' ' + d[interest[2]] + tail;
     if (core === 'Search') return lead + (currentLang === 'tr' ? 'Ara' : currentLang === 'fr' ? 'Rechercher' : currentLang === 'de' ? 'Suchen' : 'Search') + tail;
     if (core === 'Language') return lead + (currentLang === 'tr' ? 'Dil' : currentLang === 'fr' ? 'Langue' : currentLang === 'de' ? 'Sprache' : 'Language') + tail;
+    var xm = core.match(/^([\d.,\u202f\u00a0 ]+) XP until Level (\d+)$/);
+    if (xm) return lead + (currentLang === 'tr' ? xm[2] + '. seviyeye ' + xm[1] + ' XP kaldı' : currentLang === 'fr' ? 'Encore ' + xm[1] + ' XP avant le niveau ' + xm[2] : 'Noch ' + xm[1] + ' XP bis Level ' + xm[2]) + tail;
+    xm = core.match(/^([\d.,\u202f\u00a0 ]+) XP to go$/);
+    if (xm) return lead + (currentLang === 'tr' ? xm[1] + ' XP kaldı' : currentLang === 'fr' ? 'Encore ' + xm[1] + ' XP' : 'Noch ' + xm[1] + ' XP') + tail;
+    xm = core.match(/^Level (\d+)$/);
+    if (xm) return lead + (currentLang === 'tr' ? xm[1] + '. Seviye' : currentLang === 'fr' ? 'Niveau ' + xm[1] : 'Level ' + xm[1]) + tail;
     var m = core.match(/^Hey, (.+)!$/);
     if (m) return lead + (currentLang === 'tr' ? 'Merhaba ' : currentLang === 'fr' ? 'Salut ' : 'Hallo ') + m[1] + '!' + tail;
     m = core.match(/^Nice to meet you, (.+)!$/);
@@ -136,7 +142,7 @@
     Array.prototype.forEach.call(langMenu.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-current', String(b.getAttribute('data-lang') === currentLang)); });
     var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
       if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-      if (n.parentElement && ( /^(SCRIPT|STYLE)$/.test(n.parentElement.tagName) || n.parentElement.closest('#title, #menuName, #menuAvatar, [data-uz-coins]') )) return NodeFilter.FILTER_REJECT;
+      if (n.parentElement && ( /^(SCRIPT|STYLE)$/.test(n.parentElement.tagName) || n.parentElement.closest('#title, #menuName, #menuAvatar, #menuLevel, [data-uz-coins]') )) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     }});
     var nodes = [], n;
@@ -428,12 +434,14 @@
     return '<div class="dash"><div class="sec s12">Videos <small>Some videos come with a little extra.</small></div><div class="s12 vgrid">' + grid + '</div></div>';
   }
 
-  function ringSvg(pct) {
+  function ringSvg(pct, level) {
     var C = 2 * Math.PI * 52, off = C * (1 - pct / 100);
-    return '<div class="ring"><svg viewBox="0 0 132 132"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--orange)"/><stop offset="1" stop-color="var(--pink)"/></linearGradient></defs><circle class="tr" cx="66" cy="66" r="52"/><circle class="pr" cx="66" cy="66" r="52" stroke="url(#rg)" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" data-off="' + off.toFixed(1) + '"/></svg><div class="mid"><b>7</b><span>LEVEL</span></div></div>';
+    return '<div class="ring"><svg viewBox="0 0 132 132"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--orange)"/><stop offset="1" stop-color="var(--pink)"/></linearGradient></defs><circle class="tr" cx="66" cy="66" r="52"/><circle class="pr" cx="66" cy="66" r="52" stroke="url(#rg)" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" data-off="' + off.toFixed(1) + '"/></svg><div class="mid"><b>' + (level || 7) + '</b><span>LEVEL</span></div></div>';
   }
 
   function rPerks() {
+    var LV = window.UzioWallet ? window.UzioWallet.level() : { level: 7, xp: 2340, toGo: 660, pct: 78 };
+    var XPN = LV.xp.toLocaleString('en'), TOGO = LV.toGo.toLocaleString('en');
     var perks = [
       ['🛡️', 'Streak Shield', 'Miss a day without losing your streak.', 'var(--blue)', '120 coins'],
       ['⚡', 'XP Booster', 'Get double XP for 20 minutes.', 'var(--orange)', '180 coins'],
@@ -446,11 +454,11 @@
       return '<div class="badge perk-item" style="--c:' + b[3] + '"><div class="coin">' + b[0] + '</div><b>' + b[1] + '</b><small>' + b[2] + '</small>' + chip(b[4], b[3]) + '</div>';
     }).join('');
     return '<div class="dash">' +
-      '<section class="card s5 lvl">' + ringSvg(78) + '<div class="info"><div class="kicker">Your progress</div><div class="big">2,340 XP</div><p class="sub">660 XP until Level 8</p>' + bar(78, 'var(--orange)', true) + '</div></section>' +
+      '<section class="card s5 lvl">' + ringSvg(LV.pct, LV.level) + '<div class="info"><div class="kicker">Your progress</div><div class="big">' + XPN + ' XP</div><p class="sub">' + TOGO + ' XP until Level ' + (LV.level + 1) + '</p>' + bar(LV.pct, 'var(--orange)', true) + '</div></section>' +
       '<section class="card s7"><h2>Your coins</h2><div class="big">🪙 <span data-uz-coins>' + (window.UzioWallet ? window.UzioWallet.coins().toLocaleString(currentLang) : '640') + '</span> coins</div><p class="sub">Play games, beat scores and finish quests to earn more coins.</p><div class="chips">' + chip('🔥 4-day streak', 'var(--pink)') + chip('🏆 12 badges', 'var(--orange)') + chip('💎 3 rare items', 'var(--purple)') + '</div></section>' +
       '<div class="sec s12">Shop <small>Check back for new items.</small></div>' +
       '<section class="s12 badges">' + cards + '</section>' +
-      '<section class="card s12"><h2>Up next <span class="hint">Level 8</span></h2><p class="q">Mystery Profile Aura</p>' + bar(78, 'var(--green)', true) + '<div class="chips">' + chip('660 XP to go', 'var(--green)') + chip('Profile item', 'var(--purple)') + '</div></section>' +
+      '<section class="card s12"><h2>Up next <span class="hint">Level ' + (LV.level + 1) + '</span></h2><p class="q">Mystery Profile Aura</p>' + bar(LV.pct, 'var(--green)', true) + '<div class="chips">' + chip(TOGO + ' XP to go', 'var(--green)') + chip('Profile item', 'var(--purple)') + '</div></section>' +
       '</div>';
   }
 
@@ -557,6 +565,15 @@
     }
     document.title = v.e === 'Home' ? 'Uzio' : translateString(v.e) + ' · Uzio';
   }
+
+  /* menu header: "Level 7 · Explorer" from the wallet, in the current language */
+  function paintMenuLevel() {
+    var el = $('menuLevel');
+    if (el && window.UzioWallet) el.textContent = window.UzioWallet.levelLabel(window.UzioWallet.level().level, currentLang);
+  }
+  paintMenuLevel();
+  if (window.UzioWallet) window.UzioWallet.onChange(paintMenuLevel);
+  new MutationObserver(paintMenuLevel).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   /* ---------- Interactions ---------- */
   tabs.forEach(function (t) {
