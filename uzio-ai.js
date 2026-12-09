@@ -664,8 +664,8 @@
   var micBtn = null, rec = null, recAborted = false;
 
   /* ---------- voice conversation loop (listen > answer > speak > pause > listen) ---------- */
-  var SILENCE_MS = 4000;   /* how long the student must be quiet before the words are sent (3000 to 5000 is the sweet spot) */
-  var PAUSE_MS = 2500;     /* breathing space after Uzio finishes speaking, then the mic opens again */
+  var SILENCE_MS = 1000;   /* how long the student must be quiet before the words are sent (3000 to 5000 is the sweet spot) */
+  var PAUSE_MS = 1000;     /* breathing space after Uzio finishes speaking, then the mic opens again */
   var conv = { on: false, speaking: false, idle: 0, restartT: 0, hist: [], hold: false, chatLeft: 0 };   /* hold: after a serious moment the mic does not reopen by itself; chatLeft: follow-up turns that always go to the LLM */
   function plain(t) {
     return String(t || '').replace(/\*\*/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
