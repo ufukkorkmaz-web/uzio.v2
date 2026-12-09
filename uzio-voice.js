@@ -14,14 +14,16 @@
   var ASK_TIMEOUT_MS = 15000;
 
   /* ---------- the LLM ---------- */
-  function ask(text, lang, history) {
+  var lastFlag = null;   /* set when the Worker's safe zone answered (selfharm, abuse, private, adult, danger, jailbreak) */
+  function ask(text, lang, history, opts) {
+    opts = opts || {};
     if (!ENDPOINT) return Promise.reject(new Error('no endpoint'));
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ASK_TIMEOUT_MS);
     return fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, lang: lang, history: history || [] }),
+      body: JSON.stringify({ text: text, lang: lang, history: history || [], mode: opts.mode || 'chat', session: opts.session || '' }),
       signal: ctl ? ctl.signal : undefined
     }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
@@ -29,6 +31,7 @@
     }).then(function (j) {
       clearTimeout(timer);
       if (!j || typeof j.reply !== 'string' || !j.reply.trim()) throw new Error('empty reply');
+      lastFlag = j.flag || null;
       return j.reply.trim();
     }, function (e) { clearTimeout(timer); throw e; });
   }
@@ -151,6 +154,7 @@
 
   win.UzioVoice = {
     mouth: mouth,
+    lastFlag: function () { return lastFlag; },
     listVoices: listVoices, setVoice: setVoice,
     llmReady: function () { return !!ENDPOINT; },
     ttsReady: function () { return !!(TTS && win.SpeechSynthesisUtterance); },
