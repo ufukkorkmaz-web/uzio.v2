@@ -137,6 +137,7 @@
     if (!g) return false;
     if (!box) build();
     cur = g;
+    if (window.UzioSession) window.UzioSession.start(g);   /* Uzio starts taking notes on this play session */
     returnFocus = document.activeElement;
     box.querySelector('.ug-title').textContent = g.name;
     box.querySelector('.ug-x').setAttribute('aria-label', T('close'));
@@ -158,6 +159,7 @@
 
   function close() {
     if (!box) return;
+    if (cur && window.UzioSession) window.UzioSession.end();   /* wraps up the notes; Uzio then asks how it went */
     box.classList.remove('open', 'ready');
     box.inert = true;
     document.documentElement.classList.remove('ug-lock');
@@ -210,10 +212,12 @@
     var d = e.data;
     if (!d || d.source !== 'uzio-game') return;
     if (d.type === 'hello') { gotHello = true; hideFail(); return; }
+    if (d.type === 'event') { if (window.UzioSession && typeof d.name === 'string') window.UzioSession.event(d.name, d.data); return; }
     if (d.type === 'task') {
       var tg = cur;
       if (!tg.taskCoins || typeof d.task !== 'string' || doneTasks[d.task]) return;       /* each task pays once per opening */
       doneTasks[d.task] = 1;
+      if (window.UzioSession) { var tn = (tg.tasks || []).filter(function (x) { return x.id === d.task; })[0]; window.UzioSession.task(d.task, tn ? tn.n[0] : d.task); }
       var ta = window.UzioWallet.award({ id: tg.id, task: d.task, coins: tg.taskCoins, xp: tg.taskXp, dailyCap: tg.dailyCap });
       paintCoins(); paintLevel();
       pop(ta.coins > 0 ? '+' + fmt(ta.coins) + ' 🪙' + (ta.xp ? ' +' + fmt(ta.xp) + ' XP' : '') + '  ' + T('quest') + (ta.levelUp ? ' · ' + T('lvUp').replace('{n}', ta.level) : '') : T('capped'));
@@ -227,6 +231,7 @@
     var g = cur;
     var res = window.UzioWallet.recordGame({ id: g.id, name: g.name, score: score, rate: g.rate, max: g.max, dailyCap: g.dailyCap, xp: g.xp });
     paintCoins(); paintLevel();
+    if (window.UzioSession) window.UzioSession.finish({ score: score, coins: res.coins, newBest: res.newBest && res.bestBefore > 0, won: d.won, levelUp: res.levelUp });
     showResult(g, res);
     try { document.dispatchEvent(new CustomEvent('uzio:game-result', { detail: { id: g.id, score: score, coins: res.coins, newHighScore: res.newBest && res.bestBefore > 0, won: d.won } })); } catch (er) {}
   });
