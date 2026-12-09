@@ -10,7 +10,7 @@
   var ENDPOINT = win.UZIO_LLM_ENDPOINT || '';
   var TTS = win.speechSynthesis || null;
   var LANG_TAG = { en: 'en-US', tr: 'tr-TR', fr: 'fr-FR', de: 'de-DE' };
-  var RATE = 1.0, PITCH = 1.3;              /* change these two to tune Uzio's voice */
+  var RATE = 1.1, PITCH = 1.4;              /* change these two to tune Uzio's voice */
   var ASK_TIMEOUT_MS = 15000;
 
   /* ---------- the LLM ---------- */
