@@ -438,30 +438,30 @@
     en: { title: 'Uzio AI', sub: "Your gaming companion", ph: "Say something to Uzio…", send: 'Send', close: 'Close', reset: 'New chat', open: "Talk to Uzio",
           thinking: "Typing…", mic: 'Voice input', micStop: 'Stop listening', listening: 'Listening…', speak: "Talk to me", speakStop: 'Listening… tap to stop', speakNo: 'Voice isn’t supported in this browser',
           micFile: '⚠️ Voice input doesn’t work when the page is opened as a file on your computer. Put the site online (https) or run it from a local server (localhost), then try again.', micDead: '⚠️ I can’t hear your microphone. Check that the right microphone is selected and allowed for this site (lock icon in the address bar), then tap Speak again.', micBlocked: 'I can’t use the microphone. Allow microphone access for this site in your browser settings, then tap 🎤 again.', micNone: "Didn't quite catch that. Try again?", micNoDevice: 'I can’t find a microphone on this device.', micNet: 'Voice input needs an internet connection (your browser’s speech service). You can still type to me.', micErr: "Something went wrong with the mic. You can still type.",
-          fallback: "Hmm, I'm not sure about that one. I can help with these, though:",
-          greetNamed: "Hey, {n}! What are we doing today?",
-          greet: "Hey! I'm Uzio. What are we doing today?",
+          fallback: "Hmm, you got me on that one! Wanna try one of these instead?",
+          greetNamed: "Heyy, {n}! What are we getting into today?",
+          greet: "Heyy! What are we getting into today?",
           more: "How about this?", related: "You can also ask me:" },
     tr: { title: 'Uzio AI', sub: "Oyun arkadaşın", ph: "Uzio’ya yaz…", send: 'Gönder', close: 'Kapat', reset: 'Yeni sohbet', open: "Uzio ile konuş",
           thinking: "Yazıyor…", mic: 'Sesli giriş', micStop: 'Dinlemeyi durdur', listening: 'Dinliyorum…', speak: "Benimle konuş", speakStop: 'Dinliyorum… durdurmak için dokun', speakNo: 'Bu tarayıcı sesi desteklemiyor',
           micFile: '⚠️ Sayfa bilgisayarında dosya olarak açıldığında sesli giriş çalışmaz. Siteyi çevrimiçi (https) yayınla veya yerel sunucudan (localhost) çalıştır, sonra tekrar dene.', micDead: '⚠️ Mikrofonunu duyamıyorum. Doğru mikrofonun seçili ve bu site için izinli olduğunu kontrol et (adres çubuğundaki kilit simgesi), sonra tekrar Konuş’a dokun.', micBlocked: 'Mikrofonu kullanamıyorum. Tarayıcı ayarlarından bu site için mikrofon iznini aç, sonra 🎤’a tekrar dokun.', micNone: "Tam duyamadım, bir daha söyler misin?", micNoDevice: 'Bu cihazda mikrofon bulamıyorum.', micNet: 'Sesli giriş internet bağlantısı gerektirir (tarayıcının konuşma servisi). Yine de yazabilirsin.', micErr: "Mikrofonda bir sorun çıktı. Yazarak devam edebilirsin.",
-          fallback: "Bunu pek bilmiyorum. İstersen şunlara bakalım:",
-          greetNamed: "Selam {n}, bugün ne oynasak?",
-          greet: "Selam, ben Uzio! Ne yapalım?",
+          fallback: "Hmm, buna cevabım yok valla! Şunlardan birine bakalım mı?",
+          greetNamed: "Selam {n}! Bugün ne yapıyoruz?",
+          greet: "Selam! Bugün ne yapıyoruz?",
           more: "Şuna ne dersin?", related: "Şunları da sorabilirsin:" },
     fr: { title: 'Uzio AI', sub: "Ton partenaire de jeu", ph: "Écris à Uzio…", send: 'Envoyer', close: 'Fermer', reset: 'Nouveau chat', open: "Parler à Uzio",
           thinking: "En train d’écrire…", mic: 'Saisie vocale', micStop: 'Arrêter l’écoute', listening: 'J’écoute…', speak: "Parle-moi", speakStop: 'J’écoute… touche pour arrêter', speakNo: 'La voix n’est pas prise en charge par ce navigateur',
           micFile: '⚠️ La saisie vocale ne marche pas quand la page est ouverte comme un fichier sur ton ordinateur. Mets le site en ligne (https) ou lance-le depuis un serveur local (localhost), puis réessaie.', micDead: '⚠️ Je n’entends pas ton micro. Vérifie que le bon micro est sélectionné et autorisé pour ce site (icône de cadenas dans la barre d’adresse), puis touche Parler à nouveau.', micBlocked: 'Je ne peux pas utiliser le micro. Autorise l’accès au micro pour ce site dans les réglages du navigateur, puis touche 🎤 à nouveau.', micNone: "Je n’ai pas bien entendu. On réessaie ?", micNoDevice: 'Je ne trouve pas de micro sur cet appareil.', micNet: 'La saisie vocale nécessite une connexion internet (le service vocal de ton navigateur). Tu peux toujours écrire.', micErr: "Petit souci de micro. Tu peux toujours écrire.",
-          fallback: "Hmm, je ne suis pas sûr. Par contre, je peux t’aider avec ça :",
-          greetNamed: "Salut {n} ! On joue à quoi ?",
-          greet: "Salut ! Moi c’est Uzio. On fait quoi aujourd’hui ?",
+          fallback: "Hmm, là tu m’as eu ! Tu veux essayer un de ceux-là ?",
+          greetNamed: "Saluuut {n} ! On fait quoi aujourd’hui ?",
+          greet: "Saluuut ! On fait quoi aujourd’hui ?",
           more: "Et si on essayait ça ?", related: "Tu peux aussi me demander :" },
     de: { title: 'Uzio AI', sub: "Dein Mitspieler", ph: "Schreib Uzio…", send: 'Senden', close: 'Schließen', reset: 'Neuer Chat', open: "Mit Uzio sprechen",
           thinking: "Tippt…", mic: 'Spracheingabe', micStop: 'Zuhören beenden', listening: 'Ich höre zu…', speak: "Sprich mit mir", speakStop: 'Ich höre zu… tippen zum Beenden', speakNo: 'Sprache wird von diesem Browser nicht unterstützt',
           micFile: '⚠️ Spracheingabe funktioniert nicht, wenn die Seite als Datei auf deinem Computer geöffnet wird. Stelle die Seite online (https) oder starte sie über einen lokalen Server (localhost) und versuche es erneut.', micDead: '⚠️ Ich höre dein Mikrofon nicht. Prüfe, ob das richtige Mikrofon ausgewählt und für diese Seite erlaubt ist (Schloss-Symbol in der Adressleiste), und tippe erneut auf Sprechen.', micBlocked: 'Ich kann das Mikrofon nicht nutzen. Erlaube den Mikrofonzugriff für diese Seite in den Browsereinstellungen und tippe dann erneut auf 🎤.', micNone: "Das hab ich nicht ganz verstanden. Noch mal?", micNoDevice: 'Ich finde auf diesem Gerät kein Mikrofon.', micNet: 'Spracheingabe braucht eine Internetverbindung (der Sprachdienst deines Browsers). Du kannst mir trotzdem schreiben.', micErr: "Mit dem Mikro ist etwas schiefgelaufen. Schreiben geht noch.",
-          fallback: "Hmm, da bin ich mir nicht sicher. Hierbei kann ich dir helfen:",
-          greetNamed: "Hey, {n}! Was machen wir heute?",
-          greet: "Hey! Ich bin Uzio. Was machen wir heute?",
+          fallback: "Hmm, da hast du mich erwischt! Wie wär’s mit einem davon?",
+          greetNamed: "Heyy, {n}! Worauf haben wir heute Lust?",
+          greet: "Heyy! Worauf haben wir heute Lust?",
           more: "Wie wär’s hiermit?", related: "Das kannst du mich auch fragen:" }
   };
 
@@ -666,18 +666,37 @@
   /* ---------- voice conversation loop (listen > answer > speak > pause > listen) ---------- */
   var SILENCE_MS = 4000;   /* how long the student must be quiet before the words are sent (3000 to 5000 is the sweet spot) */
   var PAUSE_MS = 2500;     /* breathing space after Uzio finishes speaking, then the mic opens again */
-  var conv = { on: false, speaking: false, idle: 0, restartT: 0, hist: [] };
+  var conv = { on: false, speaking: false, idle: 0, restartT: 0, hist: [], hold: false, chatLeft: 0 };   /* hold: after a serious moment the mic does not reopen by itself; chatLeft: follow-up turns that always go to the LLM */
   function plain(t) {
     return String(t || '').replace(/\*\*/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
   }
+  /* privacy: private details are masked BEFORE anything leaves the page */
+  function scrub(t) {
+    return String(t || '')
+      .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[hidden]')
+      .replace(/\bhttps?:\/\/\S+|\bwww\.\S+/gi, '[hidden]')
+      .replace(/\+?\d[\d\s().-]{6,}\d/g, '[hidden]')
+      .replace(/\b(my name is|i am called|i'm called|call me|adim|benim adim|je m'appelle|ich heisse|ich heiße)\s+\S+/gi, '$1 [hidden]');
+  }
+  function flatText(t) { return ' ' + String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; }
+  /* the worst-case words: these always go to Uzio's safe zone, even if its own knowledge matched something */
+  var URGENT = /\b(kill(ing)? my ?self|(want to|wanna) die(?! (laughing|of laughing|from laughing))|end my life|suicid\w*|(hurt|harm|cut) my ?self|kendimi (oldur|kes|asa)\w*|intihar\w*|(olmek|olmeyi) istiyorum|yasamak istemiyorum|me suicider|me tuer|envie de mourir|veux mourir|suizid\w*|mich (umbringen|toten)|will sterben|nicht mehr leben)\b/;
+  var URGENT_SAY = [
+    "Hey, I’m really glad you told me. That sounds heavy, and you don’t have to carry it alone. Please tell a grown-up you trust right now, like a parent, a teacher or the school counsellor. Can you do that for me?",
+    "Hey, bana söylediğin için çok mutluyum. Bu çok ağır bir şey ve bunu tek başına taşımak zorunda değilsin. Lütfen şimdi güvendiğin bir yetişkine söyle: annene, babana, öğretmenine ya da okul rehberine. Bunu benim için yapar mısın?",
+    "Hé, je suis vraiment content que tu me le dises. Ça a l’air lourd, et tu n’as pas à porter ça tout seul. Parle tout de suite à un adulte de confiance, comme un parent, un prof ou la conseillère de l’école. Tu peux faire ça pour moi ?",
+    "Hey, ich bin echt froh, dass du mir das sagst. Das klingt schwer, und du musst das nicht allein tragen. Bitte sag es jetzt einer erwachsenen Person, der du vertraust, zum Beispiel deinen Eltern, einer Lehrerin oder dem Schulberater. Machst du das für mich?"];
+  function sessionCtx() { return win.UzioSession ? win.UzioSession.context() : ''; }
   function remember(role, text) {
     var c = plain(text); if (!c) return;
+    if (role === 'user') c = scrub(c);
     conv.hist.push({ role: role, content: c.slice(0, 400) });
     if (conv.hist.length > 8) conv.hist.splice(0, conv.hist.length - 8);
   }
   function scheduleListen() {
     clearTimeout(conv.restartT);
     if (!conv.on) return;
+    if (conv.hold) { endConversation(); return; }
     conv.restartT = setTimeout(function wait() {
       if (!conv.on) return;
       if (state.busy || conv.speaking) { conv.restartT = setTimeout(wait, 300); return; }
@@ -693,7 +712,7 @@
     return started;
   }
   function endConversation() {
-    conv.on = false; conv.idle = 0; conv.speaking = false;
+    conv.on = false; conv.idle = 0; conv.speaking = false; conv.hold = false;
     clearTimeout(conv.restartT);
     if (win.UzioVoice) win.UzioVoice.cancel();
     roomMood('speaking', false);
@@ -864,11 +883,24 @@
     state.busy = true; sendBtn.disabled = true; micDis(true); cur(true); roomMood('thinking', true);
     var t = typing();
     remember('user', text);
-    var viaLLM = !id && !mine && !res.id && !res.nav && parse(text).tok.length && win.UzioVoice && win.UzioVoice.llmReady();
-    if (viaLLM) {   /* Uzio's own knowledge had no answer: ask the LLM (text only), fall back to the normal "I don't know" reply if it fails */
-      win.UzioVoice.ask(text, lang, conv.hist.slice(0, -1))
-        .then(function (txt) { return { text: txt, go: [], rel: [], id: null }; })
-        .catch(function (e) { try { console.warn('Uzio LLM failed:', e); } catch (x) {} return res; })
+    var urgent = URGENT.test(flatText(text));
+    var llmOn = win.UzioVoice && win.UzioVoice.llmReady();
+    var follow = conv.chatLeft > 0 && !res.nav && !mine;   /* right after a game, Uzio keeps the chat going instead of answering from its fact sheet */
+    var viaLLM = llmOn && !id && (urgent || (!mine && parse(text).tok.length && (follow || (!res.id && !res.nav))));
+    if (conv.chatLeft > 0) conv.chatLeft--;
+    if (urgent && !llmOn) { res = { text: URGENT_SAY[({ en: 0, tr: 1, fr: 2, de: 3 })[lang] || 0], go: [], rel: [], id: null }; conv.hold = true; }
+    if (viaLLM) {   /* Uzio's own knowledge had no answer (or it is a chat turn): ask the LLM with the text only, fall back to the normal reply if it fails */
+      win.UzioVoice.ask(scrub(text), lang, conv.hist.slice(0, -1), { session: sessionCtx() })
+        .then(function (txt) {
+          var fl = win.UzioVoice.lastFlag && win.UzioVoice.lastFlag();
+          if (fl === 'selfharm' || fl === 'abuse') { conv.hold = true; conv.chatLeft = 0; }   /* a serious moment: no auto-restart of the mic, no pushing on */
+          return { text: txt, go: [], rel: [], id: null };
+        })
+        .catch(function (e) {
+          try { console.warn('Uzio LLM failed:', e); } catch (x) {}
+          if (urgent) { conv.hold = true; return { text: URGENT_SAY[({ en: 0, tr: 1, fr: 2, de: 3 })[lang] || 0], go: [], rel: [], id: null }; }
+          return res;
+        })
         .then(function (r2) { if (t.parentNode) t.parentNode.removeChild(t); remember('assistant', r2.text); say(r2, lang); });
       return;
     }
@@ -966,8 +998,32 @@
     micTimers.push(setTimeout(function () { if (rec === r) stopMic(); }, 45000));
   }
 
+  /* ---------- after a game: Uzio comes over and asks how it went ---------- */
+  var DEBRIEF_AUTO_OPEN = true;   /* false = Uzio only waits for you to open the chat */
+  function debrief(s, tries) {
+    if (!DEBRIEF_AUTO_OPEN || !win.UzioSession) return;
+    if (state.busy || rec) { if ((tries || 0) < 8) setTimeout(function () { debrief(s, (tries || 0) + 1); }, 1500); return; }
+    var lang = curLang(), li = ({ en: 0, tr: 1, fr: 2, de: 3 })[lang] || 0;
+    var fallback = { text: win.UzioSession.debrief(s, li), go: [], rel: [], id: null };
+    state.started = true;            /* no "what are we doing today" greeting: Uzio goes straight to the game */
+    conv.chatLeft = 3;               /* the next few answers continue this chat */
+    setOpen(true);
+    state.busy = true; sendBtn.disabled = true; micDis(true); cur(true); roomMood('thinking', true);
+    var t = typing();
+    var p = win.UzioVoice && win.UzioVoice.llmReady()
+      ? win.UzioVoice.ask('', lang, conv.hist.slice(-4), { mode: 'debrief', session: win.UzioSession.promptText(s) })
+          .then(function (txt) { return { text: txt, go: [], rel: [], id: null }; })
+          .catch(function (e) { try { console.warn('Uzio debrief failed:', e); } catch (x) {} return fallback; })
+      : Promise.resolve(fallback);
+    p.then(function (r) { if (t.parentNode) t.parentNode.removeChild(t); remember('assistant', r.text); say(r, lang); });
+  }
+  doc.addEventListener('uzio:session-end', function (e) {
+    var s = e && e.detail;
+    if (s && s.meaningful) setTimeout(function () { debrief(s); }, reduce ? 200 : 700);
+  });
+
   function reset() {
-    endConversation(); conv.hist = [];
+    endConversation(); conv.hist = []; conv.chatLeft = 0;
     histOpen(false); logEl.innerHTML = ''; state.last = null; state.busy = false; chipsEl.innerHTML = ''; micDis(false); cur(false); roomMood('thinking', false);
     start(true);
   }
