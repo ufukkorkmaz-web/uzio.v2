@@ -5,6 +5,10 @@
      UzioGame.finish(score, { won: false })  optional: tell Uzio the player lost (Uzio may react)
      UzioGame.task(taskId)                   call when the player completes a task/quest. Uzio pays the coins set for that game
                                              (once per taskId per time the game is opened).
+     UzioGame.event(key, { fact: '...' })    call when something fun or notable happens (planted a tree, beat a boss, found a secret).
+                                             'key' is a short id, 'fact' is one plain sentence about what the player did, e.g.
+                                             'watched a sapling they planted grow into a tree'. Uzio uses these to ask the player
+                                             friendly follow-up questions after the game. Each key counts once per play session.
      UzioGame.onRestart(fn)                  fn() runs when the player taps "Play again" in Uzio's result card
 
    Works when the game is shown inside Uzio's window, or opened from Uzio in a new tab.
@@ -28,6 +32,7 @@
   window.UzioGame = {
     finish: function (score, opts) { send({ type: 'finish', score: Math.max(0, Math.floor(+score) || 0), won: opts && opts.won }); },
     task: function (taskId) { send({ type: 'task', task: String(taskId).slice(0, 60) }); },
+    event: function (key, data) { send({ type: 'event', name: String(key).slice(0, 40), data: data && typeof data === 'object' ? data : {} }); },
     onRestart: function (fn) { restart = fn; }
   };
   send({ type: 'hello' });     /* tells Uzio the game loaded */
