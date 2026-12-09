@@ -369,7 +369,7 @@ function growSaplings(dt){
     var mine=u.player;
     removeBlock(u.x,u.y,u.z);
     buildTree(u.x,u.y-1,u.z,th);
-    if(mine){grown=true;sfx('grow');toast('Your sapling grew into a tree!');refresh();}
+    if(mine){grown=true;sfx('grow');toast('Your sapling grew into a tree!');ev('sapling-grown','watched a sapling they planted grow into a tree');refresh();}
   });
 }
 
@@ -623,7 +623,7 @@ function step(dt){
   var nowWet=WL-P.y>0.05;
   if(nowWet&&!wasWet)sfx(vyIn<-5?'splash':'wadein');
   wasWet=nowWet;
-  if(swimming&&!swam){swam=true;refresh();}
+  if(swimming&&!swam){swam=true;ev('swam','went for a swim in the sea');refresh();}
   if(ground&&len>0&&!swimming){stepT-=dt;if(stepT<=0){stepT=nowWet?0.45:0.38;sfx(nowWet?'wade':'step',groundType());}}
   else if(!ground)stepT=0.12;
   if(swimming&&len>0){strokeT-=dt;if(strokeT<=0){strokeT=0.75;sfx('stroke');}}
@@ -666,6 +666,7 @@ function aim(){
     tl.textContent=NAMES[u.t];tl.hidden=false;
   }else{outline.visible=false;tl.hidden=true;}
 }
+function ev(k,f,d){if(window.UzioGame&&UzioGame.event)UzioGame.event(k,Object.assign({fact:f},d||{}));}   /* tells Uzio what the player just did */
 function mineBlock(u){
   var t=u.t,wasPlant=!!u.plant;
   burst(u.x,u.y,u.z,t,wasPlant?8:18,null);
@@ -674,6 +675,8 @@ function mineBlock(u){
   if(t==='sapling'){inv.sapling++;toast('You picked up a sapling.');}
   else if(wasPlant){toast('You picked: '+NAMES[t]);}
   else{
+    if(t==='log')ev('chopped-log','chopped a log from a tree');
+    else if(!mined.has(t))ev('mined-'+t,'mined their first '+NAMES[t].toLowerCase()+' block');
     inv[t]++;mined.add(t);
     if(t==='leaves'&&Math.random()<0.2){inv.sapling++;toast('You mined: Leaves. A sapling fell out!');}
     else toast('You mined: '+NAMES[t]);
@@ -696,6 +699,7 @@ function act(btn){
       addPlant(u.x,u.y+1,u.z,'sapling',rnd(20,30),true);
       inv.sapling--;swing.once=0.25;sfx('plant');
       toast('You planted a sapling. Wait and watch it grow!');
+      ev('sapling-planted','planted a sapling');
       refresh();return;
     }
     var bx,by,bz;
@@ -709,6 +713,7 @@ function act(btn){
     if(ex)removeBlock(bx,by,bz);
     addBlock(bx,by,bz,type);
     inv[type]--;placed++;swing.once=0.25;sfx('place',type);
+    if(placed===10)ev('placed-10','placed 10 blocks to build something');
     var h=1,i=1;
     while(world.has(key(bx,by+i,bz))){h++;i++;}
     i=1;while(world.has(key(bx,by-i,bz))){h++;i++;}
