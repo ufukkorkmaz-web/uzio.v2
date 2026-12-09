@@ -29,7 +29,7 @@
 (function () {
   var DURATION = 20, field = document.getElementById('field'), scoreEl = document.getElementById('score'),
       timeEl = document.getElementById('time'), bar = document.getElementById('bar'), startEl = document.getElementById('start');
-  var score = 0, endAt = 0, running = false, spawnT = 0, tickT = 0;
+  var score = 0, misses = 0, endAt = 0, running = false, spawnT = 0, tickT = 0;
 
   function spawn() {
     if (!running) return;
@@ -39,7 +39,7 @@
     b.style.width = b.style.height = size + 'px';
     b.style.left = Math.random() * (w - size) + 'px';
     b.style.top = 60 + Math.random() * Math.max(10, h - size - 70) + 'px';
-    var gone = setTimeout(function () { if (b.parentNode) b.remove(); }, 1100);
+    var gone = setTimeout(function () { if (b.parentNode) { b.remove(); if (running) misses++; } }, 1100);
     b.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       if (!running) return;
@@ -56,12 +56,15 @@
     tickT = setTimeout(tick, 100);
   }
   function begin() {
-    field.innerHTML = ''; score = 0; scoreEl.textContent = 0; startEl.style.display = 'none';
+    field.innerHTML = ''; score = 0; misses = 0; scoreEl.textContent = 0; startEl.style.display = 'none';
     running = true; endAt = Date.now() + DURATION * 1000; spawn(); tick();
   }
   function finish() {
     running = false; clearTimeout(spawnT); clearTimeout(tickT); field.innerHTML = '';
-    if (window.UzioGame) window.UzioGame.finish(score);          /* <-- this one line is the whole Uzio integration */
+    if (window.UzioGame) {
+      window.UzioGame.event('round', { fact: 'tapped ' + score + ' targets and let ' + misses + ' get away in 20 seconds', hits: score, misses: misses });
+      window.UzioGame.finish(score);          /* <-- this one line is the whole Uzio integration; event() above is optional */
+    }
     /* Stand-alone (outside Uzio) there is no result card, so show the start screen again with the score. */
     if (window.parent === window) { startEl.querySelector('p').innerHTML = 'Score: <b>' + score + '</b><br>Tap to go again.'; startEl.style.display = 'grid'; }
   }
